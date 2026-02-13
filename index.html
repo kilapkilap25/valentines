@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="styles.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="shortcut icon" href="heart.ico" type="image/x-icon">
+    <title>Be My Valentine</title>
+</head>
+
+<body>
+
+    <canvas id="confettiCanvas"></canvas>
+
+    <div class="card" id="questionCard">
+        <img src="valentines1.png" alt="">
+        <h2>Boo, will you be my valentine?</h2>
+        <div class="btns">
+            <button id="yesBtn">Yes 💖</button>
+            <button id="noBtn">No 🙈</button>
+        </div>
+        <p id="teaseText">"No" seems a bit shy 😈</p>
+    </div>
+    <div class="card hidden" id="yayCard">
+        <img src="valentines2.png" alt="">
+        <h2>Boo, will you be my valentine?<br>YAY! 🎉</h2>
+        <img src="https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3bnh0bW5rZm91bHpjdnJ1eXBmNGhvNzNtMHBlbHpwb3lkbXV2YTU5eiZlcD12MV9naWZzX3JlbGF0ZWQmY3Q9Zw/wPnbkEcr2tXiTN0Lmq/giphy.gif"
+            class="gif" />
+        <p>Kala ko ayaw mo tlga eh!😋</p>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById("noBtn");
+        const yesBtn = document.getElementById("yesBtn");
+        const questionCard = document.getElementById("questionCard");
+        const yayCard = document.getElementById("yayCard");
+        const canvas = document.getElementById("confettiCanvas");
+        const ctx = canvas.getContext("2d");
+        const teaseText = document.getElementById("teaseText");
+        const celebrationSound = new Audio("https://assets.mixkit.co/sfx/preview/mixkit-party-popper-confetti-1006.mp3");
+        celebrationSound.volume = 0.6;
+        
+
+        /* Messages for toggling */
+        const messages = [
+            "No? Are you suuuure? 🤨",
+            "That button seems scared 👀",
+            "Try clicking Yes instead 😏",
+            "Why are you chasing No? 😂",
+            "It keeps running away!",
+            "I think it wants you to press Yes 💖"
+        ];
+
+        let messageIndex = 0;
+
+        noBtn.addEventListener("mouseover", () => {
+            const cardRect = questionCard.getBoundingClientRect();
+            const btnWidth = noBtn.offsetWidth;
+            const btnHeight = noBtn.offsetHeight;
+            // Generate new random position within card
+            const newLeft = Math.random() * (cardRect.width - btnWidth);
+            const newTop = Math.random() * (cardRect.height - btnHeight);
+            noBtn.style.left = `${newLeft}px`;
+            noBtn.style.top = `${newTop}px`;
+            //   // Increase "Yes" button size slightly
+            //   let currentSize = parseFloat(window.getComputedStyle(yesBtn).fontSize);
+            //   yesBtn.style.fontSize = `${currentSize * 1.1}px`;
+            // let scale = 1;
+
+            // noBtn.addEventListener("mouseover", () => {
+            //   scale += 0.1;
+
+            //   if (scale <= 2) { // limit max size
+            //     yesBtn.style.transform = `scale(${scale})`;
+            //   }
+            // });
+
+            //       // Shake Yes button
+            //       yesBtn.classList.remove("shake");
+            //       void yesBtn.offsetWidth; // reflow to restart animation
+            //       yesBtn.classList.add("shake");
+            let maxFontSize = 60; // adjust if you want bigger
+
+            noBtn.addEventListener("mouseover", () => {
+
+                const cardRect = questionCard.getBoundingClientRect();
+                const btnWidth = noBtn.offsetWidth;
+                const btnHeight = noBtn.offsetHeight;
+
+                const newLeft = Math.random() * (cardRect.width - btnWidth);
+                const newTop = Math.random() * (cardRect.height - btnHeight);
+
+                noBtn.style.left = `${newLeft}px`;
+                noBtn.style.top = `${newTop}px`;
+
+                let currentSize = parseFloat(window.getComputedStyle(yesBtn).fontSize);
+
+                if (currentSize < maxFontSize) {
+                    yesBtn.style.fontSize = `${currentSize * 1.15}px`;
+                }
+
+                yesBtn.classList.remove("shake");
+                void yesBtn.offsetWidth;
+                yesBtn.classList.add("shake");
+
+            });
+            // Change paragraph text
+            teaseText.textContent = messages[messageIndex];
+            messageIndex = (messageIndex + 1) % messages.length;
+        });
+
+        // Yes click
+        yesBtn.addEventListener("click", () => {
+            questionCard.classList.add("hidden");
+            yayCard.classList.remove("hidden");
+            launchConfetti();
+        });
+
+        /* ══════════════════════════════════
+           CONFETTI ENGINE
+        ══════════════════════════════════ */
+        let confettiPieces = [];
+        let animFrame;
+
+        const COLORS = [
+            "#ff497c", "#ff6b9d", "#ffb3c6", "#ff85a1",
+            "#ffd6e0", "#c9184a", "#fff0f3", "#ffccd5",
+            "#f72585", "#b5179e"
+        ];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resize);
+        resize();
+
+        function randomBetween(a, b) { return a + Math.random() * (b - a); }
+
+        // function createPiece() {
+        //   const shapes = ["rect", "circle", "heart"];
+        //   return {
+        //     x:     randomBetween(0, canvas.width),
+        //     y:     randomBetween(-canvas.height * 0.3, -10),
+        //     w:     randomBetween(8, 18),
+        //     h:     randomBetween(6, 14),
+        //     color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        //     shape: shapes[Math.floor(Math.random() * shapes.length)],
+        //     vx:    randomBetween(-2.5, 2.5),
+        //     vy:    randomBetween(2.5, 6),
+        //     rot:   randomBetween(0, Math.PI * 2),
+        //     rotV:  randomBetween(-0.12, 0.12),
+        //     alpha: 1,
+        //     life:  randomBetween(180, 320)
+        //   };
+        // }
+
+        function createPiece() {
+
+            const fromLeft = Math.random() < 0.5; // 50% chance left or right
+
+            return {
+                x: fromLeft ? -20 : canvas.width + 20, // start outside left or right
+                y: randomBetween(0, canvas.height),    // random vertical position
+
+                w: randomBetween(8, 18),
+                h: randomBetween(6, 14),
+                color: COLORS[Math.floor(Math.random() * COLORS.length)],
+
+                vx: fromLeft
+                    ? randomBetween(3, 7)   // move right
+                    : randomBetween(-7, -3), // move left
+
+                vy: randomBetween(-2, 2),   // slight vertical movement
+
+                rot: randomBetween(0, Math.PI * 2),
+                rotV: randomBetween(-0.12, 0.12),
+
+                alpha: 1,
+                life: randomBetween(150, 250)
+            };
+        }
+
+
+        function drawHeart(ctx, x, y, size) {
+            ctx.beginPath();
+            ctx.moveTo(x, y + size * 0.3);
+            ctx.bezierCurveTo(x, y, x - size, y, x - size, y + size * 0.4);
+            ctx.bezierCurveTo(x - size, y + size * 0.9, x, y + size * 1.3, x, y + size * 1.6);
+            ctx.bezierCurveTo(x, y + size * 1.3, x + size, y + size * 0.9, x + size, y + size * 0.4);
+            ctx.bezierCurveTo(x + size, y, x, y, x, y + size * 0.3);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        // function launchConfetti() {
+        //   confettiPieces = [];
+        //   for (let i = 0; i < 500; i++) confettiPieces.push(createPiece());
+        //   cancelAnimationFrame(animFrame);
+        //   animateConfetti();
+        // }
+
+        function createCornerPiece(x, y) {
+
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+
+            const angle = Math.atan2(centerY - y, centerX - x);
+            const spread = randomBetween(-0.5, 0.5);
+            const speed = randomBetween(3, 8);
+
+            return {
+                x: x,
+                y: y,
+                w: randomBetween(6, 14),
+                h: randomBetween(6, 14),
+                color: COLORS[Math.floor(Math.random() * COLORS.length)],
+
+                vx: Math.cos(angle + spread) * speed,
+                vy: Math.sin(angle + spread) * speed,
+
+                rot: randomBetween(0, Math.PI * 2),
+                rotV: randomBetween(-0.2, 0.2),
+
+                alpha: 1,
+                life: randomBetween(150, 250)
+            };
+        }
+
+
+        // function launchConfetti() {
+        //   confettiPieces = [];
+
+        //   const yesRect = yesBtn.getBoundingClientRect();
+        //   const originX = yesRect.left + yesRect.width / 2;
+        //   const originY = yesRect.top + yesRect.height / 2;
+
+        //   // 🔥 Firework burst from YES button
+        //   for (let i = 0; i < 200; i++) {
+        //     confettiPieces.push(createFireworkPiece(originX, originY));
+        //   }
+
+        //   // 🎊 Launch from 4 corners
+        //   const corners = [
+        //     { x: 0, y: 0 },
+        //     { x: canvas.width, y: 0 },
+        //     { x: 0, y: canvas.height },
+        //     { x: canvas.width, y: canvas.height }
+        //   ];
+
+        //   corners.forEach(corner => {
+        //     for (let i = 0; i < 100; i++) {
+        //       confettiPieces.push(createCornerPiece(corner.x, corner.y));
+        //     }
+        //   });
+
+        //   cancelAnimationFrame(animFrame);
+        //   animateConfetti();
+        // }
+
+        // function createFireworkPiece(x, y) {
+        //   const angle = Math.random() * Math.PI * 2;
+        //   const speed = randomBetween(4, 10);
+
+        //   return {
+        //     x: x,
+        //     y: y,
+        //     w: randomBetween(6, 12),
+        //     h: randomBetween(6, 12),
+        //     color: COLORS[Math.floor(Math.random() * COLORS.length)],
+
+        //     vx: Math.cos(angle) * speed,
+        //     vy: Math.sin(angle) * speed,
+
+        //     rot: randomBetween(0, Math.PI * 2),
+        //     rotV: randomBetween(-0.2, 0.2),
+
+        //     alpha: 1,
+        //     life: randomBetween(120, 200)
+        //   };
+        // }
+
+        function launchConfetti() {
+
+            celebrationSound.play();
+
+            confettiPieces = [];
+
+            const yesRect = yesBtn.getBoundingClientRect();
+            const originX = yesRect.left + yesRect.width / 2;
+            const originY = yesRect.top + yesRect.height / 2;
+
+            // Stage 1 – Small burst
+            for (let i = 0; i < 80; i++) {
+                confettiPieces.push(createHeartFirework(originX, originY));
+            }
+
+            // Stage 2 – Bigger burst after delay
+            setTimeout(() => {
+                for (let i = 0; i < 200; i++) {
+                    confettiPieces.push(createHeartFirework(originX, originY));
+                }
+            }, 400);
+
+            // Stage 3 – Corner cannons after delay
+            setTimeout(() => {
+                launchFromCorners();
+            }, 900);
+
+            cancelAnimationFrame(animFrame);
+            animateConfetti();
+        }
+
+        function createHeartFirework(x, y) {
+
+            const angle = Math.random() * Math.PI * 2;
+            const speed = randomBetween(4, 9);
+
+            return {
+                x: x,
+                y: y,
+                size: randomBetween(6, 14),
+                color: COLORS[Math.floor(Math.random() * COLORS.length)],
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                alpha: 1,
+                life: randomBetween(120, 200),
+                glow: true,
+                sparkle: true
+            };
+        }
+
+        function launchFromCorners() {
+
+            const corners = [
+                { x: 0, y: 0 },
+                { x: canvas.width, y: 0 },
+                { x: 0, y: canvas.height },
+                { x: canvas.width, y: canvas.height }
+            ];
+
+            corners.forEach(corner => {
+                for (let i = 0; i < 120; i++) {
+                    confettiPieces.push(createHeartFirework(corner.x, corner.y));
+                }
+            });
+        }
+
+
+
+        function animateConfetti() {
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            confettiPieces.forEach(p => {
+
+                // Movement physics
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.05;        // gravity
+                p.vx *= 0.995;       // air drag
+                p.life--;
+                p.alpha = p.life / 200;
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+
+                // Glow effect
+                if (p.glow) {
+                    ctx.shadowColor = p.color;
+                    ctx.shadowBlur = 20;
+                }
+
+                ctx.fillStyle = p.color;
+                drawHeart(ctx, p.x, p.y, p.size);
+
+                ctx.restore();
+
+                // Sparkle trail
+                if (p.sparkle) {
+                    ctx.save();
+                    ctx.globalAlpha = 0.3;
+                    ctx.fillStyle = "#ffffff";
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+            });
+
+            confettiPieces = confettiPieces.filter(p => p.life > 0);
+
+            if (confettiPieces.length > 0) {
+                animFrame = requestAnimationFrame(animateConfetti);
+            }
+        }
+
+        function drawHeart(ctx, x, y, size) {
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.bezierCurveTo(x, y - size, x - size, y - size, x - size, y);
+            ctx.bezierCurveTo(x - size, y + size, x, y + size * 1.5, x, y + size * 2);
+            ctx.bezierCurveTo(x, y + size * 1.5, x + size, y + size, x + size, y);
+            ctx.bezierCurveTo(x + size, y - size, x, y - size, x, y);
+            ctx.fill();
+        }
+
+    </script>
+</body>
+
+</html>
